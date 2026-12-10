@@ -262,6 +262,24 @@ async def test_add_x10_device(
     assert config_entry.options[CONF_X10][0]["platform"] == "switch"
 
 
+async def test_add_x10_device_unitcode_string(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """Test adding an X10 device with the unitcode sent as a string."""
+
+    ws_client, _, _, _ = await async_mock_setup(hass, hass_ws_client)
+    x10_device = {"housecode": "b", "unitcode": "12", "platform": "light"}
+    await ws_client.send_json(
+        {ID: 2, TYPE: "insteon/device/add_x10", "x10_device": x10_device}
+    )
+    msg = await ws_client.receive_json()
+    assert msg["success"]
+
+    config_entry = hass.config_entries.async_get_entry("abcde12345")
+    assert len(config_entry.options[CONF_X10]) == 1
+    assert config_entry.options[CONF_X10][0]["unitcode"] == 12
+
+
 async def test_add_x10_device_duplicate(
     hass: HomeAssistant, hass_ws_client: WebSocketGenerator
 ) -> None:

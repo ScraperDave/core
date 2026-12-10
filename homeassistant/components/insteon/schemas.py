@@ -109,8 +109,8 @@ def build_x10_schema(
             probatio.Required(CONF_HOUSECODE, default=housecode): probatio.In(
                 HC_LOOKUP.keys()
             ),
-            probatio.Required(CONF_UNITCODE, default=unitcode): probatio.In(
-                range(1, 17)
+            probatio.Required(CONF_UNITCODE, default=unitcode): probatio.All(
+                probatio.Coerce(int), probatio.In(range(1, 17))
             ),
             probatio.Required(CONF_PLATFORM, default=platform): probatio.In(
                 X10_PLATFORMS
